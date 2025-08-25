@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>Alsibai Wood - الصفحة الرئيسية</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; background-color: #f5f5f5; direction: rtl;}
+    header { background-color: #5D4037; color: white; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; position: relative;}
+    .site-title { font-size: 26px; text-align: center; flex-grow: 1;}
+    .header-icons { position: absolute; right: 20px; display: flex; gap: 10px; align-items: center;}
+    .header-button { background-color: #8D6E63; color: white; border: none; padding: 10px; border-radius: 50%; font-size: 18px; cursor: pointer; transition: background 0.3s;}
+    .header-button:hover { background-color: #A1887F;}
+    nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 20px; background-color: #795548; padding: 10px;}
+    nav a { color: white; text-decoration: none; font-weight: bold;}
+    .dropdown { position: absolute; top: 60px; right: 20px; background: white; border: 1px solid #ccc; border-radius: 8px; display: none; flex-direction: column; z-index: 999;}
+    .dropdown button { background: none; border: none; padding: 10px; cursor: pointer; text-align: right;}
+    .dropdown button:hover { background: #eee;}
+    .cart-modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: white; border-radius: 12px; width: 320px; max-height: 400px; overflow-y: auto; box-shadow: 0 0 15px rgba(0,0,0,0.4); z-index: 1000;}
+    .cart-modal h4 { background-color: #795548; color: white; margin: 0; padding: 10px; border-radius: 12px 12px 0 0; text-align: center;}
+    .cart-modal ul { list-style: none; padding: 10px;}
+    .cart-modal li { font-size: 14px; margin: 5px 0; display: flex; justify-content: space-between; align-items: center;}
+    .cart-modal .total { font-weight: bold; text-align: center; margin: 10px 0;}
+    .remove-btn { background: #e53935; color: #fff; border: none; border-radius: 50%; width: 23px; height: 23px; cursor: pointer; font-size: 14px; margin-right: 6px;}
+    .remove-btn:hover { background: #ba181b;}
+    .login-modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 22px; border-radius: 12px; box-shadow: 0 0 15px rgba(0,0,0,0.4); z-index: 1000;}
+    .login-modal h3 { margin-top: 0; text-align: center;}
+    .login-modal input { width: 100%; padding: 8px; margin: 8px 0; border: 1px solid #ccc; border-radius: 4px;}
+    .login-modal button { background-color: #8D6E63; color: white; border: none; padding: 10px; width: 100%; cursor: pointer;}
+    .login-modal button:hover { background-color: #A1887F;}
+    .cart-count { background: red; color: #fff; border-radius: 50%; font-size: 13px; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; position: absolute; top: -9px; right: -8px; }
+    .container { padding: 25px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px;}
+    @media(max-width:800px){
+      .container { grid-template-columns: 1fr; }
+    }
+    .product { background-color: white; border: 1px solid #ccc; border-radius: 0; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.18); text-align: center; display: flex; flex-direction: column;}
+    .product img { width: 100%; height: 220px; object-fit: cover; border-bottom: 2px solid #8D6E63; background: #eee; max-height: 220px;}
+    .product h3 { margin: 10px 0 5px; font-weight: bold; color: #333;}
+    .product span { display: block; color: #555; margin-bottom: 10px;}
+    .product button { background-color: #8D6E63; border: none; color: white; padding: 10px; cursor: pointer; width: 100%; font-weight: bold; transition: background 0.3s;}
+    .product button:hover { background-color: #A1887F;}
+    footer { background:#f9eee3; padding:36px 12px 24px 12px; color:#432; margin-top:70px; border-top:3px solid #bfa57a;}
+    .footer-box { display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;max-width:1250px;margin:auto;}
+    .footer-box h2 {font-size:31px;}
+    .footer-box a {color:#795548;text-decoration:none;}
+    .footer-box a:hover {text-decoration:underline;}
+    @media(max-width:800px){
+      .footer-box { flex-direction:column; gap:20px; }
+      nav { gap:10px;}
+    }
+	  
+  
+  .container {
+  padding: 25px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr); /* صفين */
+  gap: 22px;
+}
+
+.product {
+  background-color: white;
+  border: 1px solid #ccc;
+  border-radius: 0;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+}
+
+.product img {
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+  border-bottom: 2px solid #8D6E63;
+  background: #eee;
+  max-height: 210px;
+}
+
+  
+
+  </style>
+</head>
+<body onload="renderProducts(); loadLang(); loadCart();">
+  <header>
+    <h2 class="site-title">Alsibai Wood</h2>
+    <div class="header-icons">
+      <button class="header-button" onclick="toggleLogin()">🔑</button>
+      <button class="header-button" onclick="toggleDropdown()">🌐</button>
+      <button class="header-button" onclick="toggleCart()" style="position:relative;">
+        🛒<span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+    <div class="dropdown" id="langMenu">
+      <button onclick="setLang('ar')">العربية</button>
+      <button onclick="setLang('en')">English</button>
+    </div>
+  </header>
+  <nav>
+    <a href="kitchens.html" id="nav_kitchens">مطابخ</a>
+    <a href="bathroom_closets.html" id="nav_bath">خزائن حمامات</a>
+    <a href="wood_doors.html" id="nav_wood">أبواب خشبية</a>
+    <a href="metal_doors.html" id="nav_metal">أبواب صاج</a>
+    <a href="bedrooms.html" id="nav_bed">غرف نوم</a>
+  </nav>
+  <div class="container" id="products"></div>
+  <!-- السلة -->
+  <div class="cart-modal" id="cartBox">
+    <h4>🛒 السلة</h4>
+    <ul id="cart-items"></ul>
+    <div class="total">المجموع: <span id="cartTotal">0</span> $</div>
+    <div style="margin:16px 0 10px 0; text-align:center;font-weight:bold;">
+      لطلب المنتج أو الاستفسار:<br>
+      <a href="tel:+905319479057" style="color:#8D6E63;font-size:20px;text-decoration:underline;">+90 531 947 90 57</a>
+    </div>
+  </div>
+  <!-- تسجيل الدخول -->
+  <div class="login-modal" id="loginBox">
+    <h3 id="loginTitle">تسجيل الدخول</h3>
+    <input type="email" id="emailInput" placeholder="البريد الإلكتروني">
+    <input type="password" id="passInput" placeholder="كلمة المرور">
+    <button onclick="login()">دخول</button>
+  </div>
+  <!-- الفوتر -->
+  <footer>
+    <div class="footer-box">
+      <div>
+        <h2><span style="color:#8D6E63">Alsibai Wood</span></h2>
+        <div style="margin-bottom:7px;">
+          <a href="tel:+905319479057" style="font-size:24px;color:#8D6E63;margin:0 4px;">&#9742;</a>
+          <span style="font-size:17px;">+90 531 947 90 57</span>
+        </div>
+        <div style="margin:14px 0;">
+          <a href="#"><img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg" width="24" style="margin:0 3px;vertical-align:middle"></a>
+          <a href="#"><img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" width="24" style="margin:0 3px;vertical-align:middle"></a>
+          <a href="#"><img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/youtube.svg" width="24" style="margin:0 3px;vertical-align:middle"></a>
+        </div>
+        <form style="margin-top:12px;">
+          <label style="font-weight:bold;">اشترك بالنشرة البريدية:</label><br>
+          <input type="email" placeholder="البريد الإلكتروني" style="padding:8px 12px;width:190px;border:1px solid #bbb;border-radius:4px;margin-top:6px;">
+          <button type="submit" style="background:#8D6E63;color:white;padding:8px 13px;border:none;border-radius:4px;font-size:16px;cursor:pointer;">&#9993;</button>
+        </form>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:40px;margin-top:12px;">
+        <div>
+          <h4>المنتجات</h4>
+          <a href="kitchens.html" id="f_kitchens">مطابخ</a>
+          <a href="bathroom_closets.html" id="f_bath">خزائن حمامات</a>
+          <a href="wood_doors.html" id="f_wood">أبواب خشبية</a>
+          <a href="metal_doors.html" id="f_metal">أبواب صاج</a>
+          <a href="bedrooms.html" id="f_bed">غرف نوم</a>
+        </div>
+        <div>
+          <h4>عن الموقع</h4>
+          <a href="#">من نحن</a>
+          <a href="#">سياسة الخصوصية</a>
+          <a href="#">تواصل معنا</a>
+        </div>
+        <div>
+          <h4>الدعم</h4>
+          <a href="#">الأسئلة الشائعة</a>
+          <a href="#">المساعدة</a>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:34px;font-size:14px;text-align:center;color:#999;">&copy; 2025 Alsibai Wood | جميع الحقوق محفوظة</div>
+  </footer>
+  <script>
+    // ========== المنتجات الرئيسية (قسم home فقط) ==========
+    function renderProducts() {
+      const prods = (JSON.parse(localStorage.getItem('allProducts')) || []).filter(p => p.section === "home");
+      const lang = localStorage.getItem('lang') || 'ar';
+      let html = '';
+      prods.forEach((p, idx) => {
+        html += `<div class="product">
+          <img src="${p.img}" alt="">
+          <h3 class="pname" data-ar="${p.name_ar}" data-en="${p.name_en}">${lang === 'en' ? p.name_en : p.name_ar}</h3>
+          <span>${p.price} $</span>
+          <button onclick="addToCart('${lang === 'en' ? p.name_en : p.name_ar}', ${p.price})">${lang === 'en' ? 'Add to Cart' : 'أضف للسلة'}</button>
+        </div>`;
+      });
+      document.getElementById('products').innerHTML = html;
+      updateCartCount();
+    }
+    // ========== السلة ==========
+    function addToCart(name, price) {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      cart.push({ name, price });
+      localStorage.setItem("cart", JSON.stringify(cart));
+      loadCart();
+      updateCartCount();
+    }
+    function loadCart() {
+      const items = document.getElementById("cart-items");
+      items.innerHTML = "";
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      let total = 0;
+      cart.forEach((item, idx) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span>${item.name} - ${item.price} $</span> <button class="remove-btn" onclick="removeCartItem(${idx})">&times;</button>`;
+        items.appendChild(li);
+        total += item.price;
+      });
+      document.getElementById("cartTotal").textContent = total;
+      updateCartCount();
+    }
+    function removeCartItem(idx) {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      cart.splice(idx, 1);
+      localStorage.setItem("cart", JSON.stringify(cart));
+      loadCart();
+      updateCartCount();
+    }
+    function toggleCart() {
+      const box = document.getElementById("cartBox");
+      box.style.display = box.style.display === "block" ? "none" : "block";
+      loadCart();
+    }
+    function updateCartCount() {
+      const cart = JSON.parse(localStorage.getItem("cart")) || [];
+      document.getElementById('cartCount').textContent = cart.length;
+    }
+    // ========== تسجيل الدخول ==========
+    function toggleLogin() {
+      const box = document.getElementById("loginBox");
+      box.style.display = box.style.display === "block" ? "none" : "block";
+    }
+    function login() {
+      const email = document.getElementById("emailInput").value;
+      const pass = document.getElementById("passInput").value;
+      if(email && pass.length >= 4 && email.includes('@')) {
+        alert("تم تسجيل الدخول: " + email);
+        toggleLogin();
+      } else {
+        alert("يرجى إدخال بريد إلكتروني وكلمة مرور صحيحة");
+      }
+    }
+    // ========== اللغة ==========
+    function toggleDropdown() {
+      const menu = document.getElementById("langMenu");
+      menu.style.display = menu.style.display === "flex" ? "none" : "flex";
+    }
+    function setLang(lang) {
+      localStorage.setItem("lang", lang);
+      loadLang();
+      renderProducts();
+      document.getElementById("langMenu").style.display = "none";
+    }
+    function loadLang() {
+      const lang = localStorage.getItem("lang") || "ar";
+      document.getElementById('nav_kitchens').textContent = (lang === "en") ? "Kitchens" : "مطابخ";
+      document.getElementById('nav_bath').textContent    = (lang === "en") ? "Bathroom Closets" : "خزائن حمامات";
+      document.getElementById('nav_wood').textContent    = (lang === "en") ? "Wooden Doors" : "أبواب خشبية";
+      document.getElementById('nav_metal').textContent   = (lang === "en") ? "Metal Doors" : "أبواب صاج";
+      document.getElementById('nav_bed').textContent     = (lang === "en") ? "Bedrooms" : "غرف نوم";
+      document.getElementById('f_kitchens').textContent  = (lang === "en") ? "Kitchens" : "مطابخ";
+      document.getElementById('f_bath').textContent      = (lang === "en") ? "Bathroom Closets" : "خزائن حمامات";
+      document.getElementById('f_wood').textContent      = (lang === "en") ? "Wooden Doors" : "أبواب خشبية";
+      document.getElementById('f_metal').textContent     = (lang === "en") ? "Metal Doors" : "أبواب صاج";
+      document.getElementById('f_bed').textContent       = (lang === "en") ? "Bedrooms" : "غرف نوم";
+      document.querySelector('.site-title').textContent  = (lang === "en") ? "Alsibai Wood" : "Alsibai Wood";
+      document.getElementById('loginTitle').textContent  = (lang === "en") ? "Login" : "تسجيل الدخول";
+      renderProducts();
+    }
+    window.onclick = function(event) {
+      ['cartBox','loginBox','langMenu'].forEach(id=>{
+        let el = document.getElementById(id);
+        if(el && event.target === el) el.style.display="none";
+      });
+    }
+	
+  </script>
+
+</body>
+</html>

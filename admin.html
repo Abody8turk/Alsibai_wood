@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>لوحة تحكم المسؤول - Alsibai Wood</title>
+  <style>
+    body {background:#f9eee3;font-family:'Segoe UI',sans-serif;}
+    .admin-box {background:#fff;max-width:700px;margin:40px auto 30px auto;padding:38px 28px 22px 28px;border-radius:20px;box-shadow:0 3px 34px #bfa57a61;}
+    .row{display:flex;gap:13px;}
+    h2 {color:#8D6E63;text-align:center;}
+    select,input,button,textarea {padding:8px;border-radius:6px;border:1.3px solid #bfa57a99;}
+    select,input,textarea {width:100%;margin:7px 0;}
+    button {background:#8D6E63;color:white;font-weight:bold;cursor:pointer;border:none;}
+    button:hover {background:#795548;}
+    table {width:100%;margin-top:25px;border-collapse:collapse;}
+    th,td {padding:8px;border-bottom:1px solid #dfd3c1;text-align:center;}
+    th {background:#8D6E63;color:white;}
+    td img {height:55px;}
+    .edit-btn{background:#3b7bc4;}
+    .del-btn{background:#e53935;}
+    .edit-btn:hover{background:#135397;}
+    .del-btn:hover{background:#c62828;}
+    .logout {float:left;background:#e6b98c;color:#795548;margin-bottom:10px;}
+    .logout:hover{background:#795548;color:#fff;}
+    .label{font-weight:bold;color:#795548;}
+    .login-modal {background:#fff;max-width:380px;margin:90px auto 0 auto;padding:35px 20px 25px 20px;border-radius:15px;box-shadow:0 3px 22px #bfa57a55;}
+    .msg {text-align:center;font-size:16px;color:#e53935;}
+  </style>
+</head>
+<body>
+  <!-- شاشة تسجيل الدخول -->
+  <div class="login-modal" id="loginBox">
+    <h2>تسجيل الدخول للإدارة</h2>
+    <input type="email" id="adminEmail" placeholder="البريد الإلكتروني">
+    <input type="password" id="adminPass" placeholder="كلمة المرور">
+    <button onclick="login()">دخول</button>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+
+  <!-- لوحة التحكم -->
+  <div class="admin-box" id="adminBox" style="display:none">
+    <button class="logout" onclick="logout()">تسجيل خروج</button>
+    <h2>لوحة تحكم المسؤول</h2>
+    <form id="prodForm" onsubmit="addOrUpdateProduct(event)">
+      <div class="row">
+        <div style="flex:2">
+          <label class="label">اسم المنتج (عربي):</label>
+          <input id="name_ar" required>
+        </div>
+        <div style="flex:2">
+          <label class="label">اسم المنتج (انجليزي):</label>
+          <input id="name_en" required>
+        </div>
+      </div>
+      <div class="row">
+        <div style="flex:3">
+          <label class="label">صورة المنتج:</label>
+          <input type="file" id="imgFile" accept="image/*">
+          <img id="imgPreview" style="display:none;width:80px;height:60px;object-fit:cover;margin-top:7px;border-radius:5px;">
+          <input id="img" type="hidden">
+        </div>
+        <div style="flex:1.5">
+          <label class="label">السعر ($):</label>
+          <input type="number" min="1" id="price" required>
+        </div>
+        <div style="flex:1.5">
+          <label class="label">القسم:</label>
+          <select id="section" required>
+            <option value="home">الرئيسية</option>
+            <option value="bedrooms">غرف نوم</option>
+            <option value="bathroom_closets">خزائن حمامات</option>
+            <option value="wood_doors">أبواب خشبية</option>
+            <option value="metal_doors">أبواب صاج</option>
+          </select>
+        </div>
+      </div>
+      <input type="hidden" id="editIndex">
+      <button type="submit" id="addBtn">إضافة المنتج</button>
+    </form>
+    <div id="msg" style="color:green;text-align:center;font-weight:bold;margin-top:10px;"></div>
+    <h3 style="margin:28px 0 8px 0;">كل المنتجات:</h3>
+    <table id="prodTable">
+      <thead>
+        <tr>
+          <th>الصورة</th>
+          <th>الاسم (عربي)</th>
+          <th>الاسم (انجليزي)</th>
+          <th>السعر ($)</th>
+          <th>القسم</th>
+          <th>تعديل</th>
+          <th>حذف</th>
+        </tr>
+      </thead>
+      <tbody id="prodList"></tbody>
+    </table>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs, updateDoc, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+    // بيانات مشروعك في فايربيز
+    const firebaseConfig = {
+      apiKey: "AIzaSyDegjt7IHjBFhsBG5GKHdWEAZqYrRLxmGs",
+      authDomain: "codeixr2com.firebaseapp.com",
+      projectId: "codeixr2com",
+      storageBucket: "codeixr2com.appspot.com",
+      messagingSenderId: "461263559310",
+      appId: "1:461263559310:web:6e4a3594458f25e6e887df",
+      measurementId: "G-DEGK0M23JP"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const ADMIN_EMAIL = "nidal311833@gmail.com";
+    const ADMIN_PASS = "AdminSystemCS1";
+    const sections = {
+      home: 'الرئيسية',
+      bedrooms: 'غرف نوم',
+      bathroom_closets: 'خزائن حمامات',
+      wood_doors: 'أبواب خشبية',
+      metal_doors: 'أبواب صاج'
+    };
+
+    window.checkLogin = function() {
+      if(localStorage.getItem('isAdmin') === '1'){
+        document.getElementById('loginBox').style.display = 'none';
+        document.getElementById('adminBox').style.display = '';
+        showProducts();
+      } else {
+        document.getElementById('loginBox').style.display = '';
+        document.getElementById('adminBox').style.display = 'none';
+      }
+    }
+    checkLogin();
+    window.login = function() {
+      const email = document.getElementById('adminEmail').value.trim();
+      const pass = document.getElementById('adminPass').value;
+      if(email === ADMIN_EMAIL && pass === ADMIN_PASS) {
+        localStorage.setItem('isAdmin', '1');
+        checkLogin();
+      } else {
+        document.getElementById('loginMsg').textContent = "البريد أو كلمة المرور غير صحيحة!";
+      }
+    }
+    window.logout = function(){
+      localStorage.removeItem('isAdmin');
+      window.location.reload();
+    }
+
+    // إضافة أو تعديل منتج
+    window.addOrUpdateProduct = async function(e){
+      e.preventDefault();
+      let prod = {
+        name_ar: document.getElementById('name_ar').value.trim(),
+        name_en: document.getElementById('name_en').value.trim(),
+        img: document.getElementById('img').value.trim(),
+        price: Number(document.getElementById('price').value),
+        section: document.getElementById('section').value
+      };
+      let editId = document.getElementById('editIndex').value;
+      if(!prod.name_ar || !prod.name_en || !prod.img || !prod.price || !prod.section){
+        document.getElementById('msg').textContent='يرجى تعبئة جميع الحقول';
+        return;
+      }
+      if(editId) {
+        await updateDoc(doc(db, "products", editId), prod);
+        document.getElementById('msg').textContent='تم تعديل المنتج!';
+      } else {
+        await addDoc(collection(db, "products"), prod);
+        document.getElementById('msg').textContent='تمت إضافة المنتج!';
+      }
+      document.getElementById('prodForm').reset();
+      document.getElementById('imgPreview').style.display = "none";
+      document.getElementById('addBtn').textContent='إضافة المنتج';
+      document.getElementById('editIndex').value='';
+      setTimeout(()=>{document.getElementById('msg').textContent='';},1500);
+      showProducts();
+    }
+
+    // عرض كل المنتجات
+    window.showProducts = async function(){
+      let html = '';
+      const querySnapshot = await getDocs(collection(db, "products"));
+      querySnapshot.forEach((docRef) => {
+        let p = docRef.data();
+        html += `<tr>
+          <td><img src="${p.img}" alt=""></td>
+          <td>${p.name_ar}</td>
+          <td>${p.name_en}</td>
+          <td>${p.price}</td>
+          <td>${sections[p.section]||p.section}</td>
+          <td><button class="edit-btn" onclick="editProd('${docRef.id}', this)">تعديل</button></td>
+          <td><button class="del-btn" onclick="delProd('${docRef.id}')">حذف</button></td>
+        </tr>`;
+      });
+      document.getElementById('prodList').innerHTML = html;
+    }
+
+    // حذف منتج
+    window.delProd = async function(id){
+      if(confirm('هل أنت متأكد من حذف المنتج؟')){
+        await deleteDoc(doc(db, "products", id));
+        showProducts();
+      }
+    }
+
+    // تعديل منتج
+    window.editProd = async function(id, btn){
+      const querySnapshot = await getDocs(collection(db, "products"));
+      const docData = querySnapshot.docs.find(d=>d.id===id)?.data();
+      if(docData){
+        document.getElementById('name_ar').value = docData.name_ar;
+        document.getElementById('name_en').value = docData.name_en;
+        document.getElementById('img').value = docData.img;
+        document.getElementById('imgPreview').src = docData.img;
+        document.getElementById('imgPreview').style.display = "block";
+        document.getElementById('price').value = docData.price;
+        document.getElementById('section').value = docData.section;
+        document.getElementById('editIndex').value = id;
+        document.getElementById('addBtn').textContent = "حفظ التعديلات";
+        window.scrollTo(0,0);
+      }
+    }
+
+    // رفع صورة (Base64) من جهازك
+    document.getElementById('imgFile').addEventListener('change', function(evt){
+      const file = evt.target.files[0];
+      if(file){
+        const reader = new FileReader();
+        reader.onload = function(e){
+          document.getElementById('img').value = e.target.result;
+          document.getElementById('imgPreview').src = e.target.result;
+          document.getElementById('imgPreview').style.display = "block";
+        }
+        reader.readAsDataURL(file);
+      }
+    });
+  </script>
+</body>
+</html>
